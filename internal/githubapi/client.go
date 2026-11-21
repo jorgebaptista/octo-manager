@@ -25,7 +25,7 @@ type RealGitHubClient struct {
 // todo log errors?
 func (r *RealGitHubClient) CreateRepoForOwner(ctx context.Context, owner, repoName string) (*github.Repository, error) {
 	newRepo := &github.Repository{Name: github.String(repoName)}
-	repo, _, err := r.gh.Repositories.Create(ctx, owner, newRepo)
+	repo, _, err := r.gh.Repositories.Create(ctx, "", newRepo)
 	if err != nil {
 		return nil, err
 	}
