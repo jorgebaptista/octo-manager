@@ -17,7 +17,7 @@ Octo-Manager provides endpoints to:
 
 ### Prerequisites
 
-- Go 1.23
+- Go 1.26.0 or later
 - GitHub Token with repo permissions
 - Docker
 - Minikube
@@ -117,5 +117,5 @@ GitHub Actions workflows are set up to:
 2. **Security**: Run `gosec`.
 3. **Unit Tests**: Execute unit tests.
 4. **Integration** Tests: Execute integration tests.
-5. **Build & Push**: Build the Docker image and push it to Docker Hub.
-6. **Deploy**: Deploy the latest Docker image to Kubernetes/Minikube.
+5. **Build**: Build the Docker image. Push it to Docker Hub on pushes to `main`.
+6. **Deploy**: Deploy the latest Docker image to Kubernetes/Minikube on pushes to `main`.

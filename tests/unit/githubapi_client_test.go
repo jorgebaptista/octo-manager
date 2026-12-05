@@ -1,15 +1,14 @@
 package githubapi_test
 
 import (
-	"os"
 	"testing"
 
 	"github.com/jorgebaptista/octo-manager/internal/githubapi"
 )
 
 func TestNewClient_MissingToken(t *testing.T) {
-	os.Setenv("GITHUB_TOKEN", "") // empty
-	os.Setenv("GITHUB_OWNER", "test_owner")
+	t.Setenv("GITHUB_TOKEN", "")
+	t.Setenv("GITHUB_OWNER", "test_owner")
 
 	// Attempt to create a client with missing token
 	c, err := githubapi.NewClient()
@@ -24,8 +23,8 @@ func TestNewClient_MissingToken(t *testing.T) {
 }
 
 func TestNewClient_MissingOwner(t *testing.T) {
-	os.Setenv("GITHUB_TOKEN", "test_token")
-	os.Setenv("GITHUB_OWNER", "") // empty
+	t.Setenv("GITHUB_TOKEN", "test_token")
+	t.Setenv("GITHUB_OWNER", "")
 
 	c, err := githubapi.NewClient()
 	if err == nil {
@@ -37,8 +36,8 @@ func TestNewClient_MissingOwner(t *testing.T) {
 }
 
 func TestNewClient_Success(t *testing.T) {
-	os.Setenv("GITHUB_TOKEN", "test_token")
-	os.Setenv("GITHUB_OWNER", "test_owner")
+	t.Setenv("GITHUB_TOKEN", "test_token")
+	t.Setenv("GITHUB_OWNER", "test_owner")
 
 	c, err := githubapi.NewClient()
 	if err != nil {
