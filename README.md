@@ -43,13 +43,14 @@ docker build -t jorgebaptista/octo-manager:latest .
 2. **Run the Docker Container:**
 
 ```bash
-docker login
-docker push jorgebaptista/octo-manager:latest
+docker run --rm --env-file .env -p 127.0.0.1:8080:8080 jorgebaptista/octo-manager:latest
 ```
 
-3. **Access the API:** Open `http://localhost:8080` in your browser.
+3. **Access the API:** Open `http://localhost:8080/repos` in your browser.
 
 ## Deploying to Kubernetes (Minikube)
+
+Start Minikube with `minikube start` and check that `kubectl config current-context` points to the intended cluster. In the deployment namespace, provision the `octo-manager-secret` Secret with the `token` and `owner` keys required by the [deployment](k8s/deployment.yaml). Kubernetes does not read the local `.env` file.
 
 1. **Push the Docker Image to Docker Hub:**
 
@@ -82,8 +83,10 @@ Request Body (JSON): `{"name": "new-repo-name"}`
 
 Path parameter `:name` is the repository name.
 
-- **List All Repos:**
+- **List Repository Names:**
 `GET /repos`
+
+Returns the first page of repository names visible to the authenticated user, without filtering by `GITHUB_OWNER`.
 
 - **List Pull Requests:**
 `GET /repos/:name/pulls`
@@ -118,4 +121,4 @@ GitHub Actions workflows are set up to:
 3. **Unit Tests**: Execute unit tests.
 4. **Integration** Tests: Execute integration tests.
 5. **Build**: Build the Docker image. Push it to Docker Hub on pushes to `main`.
-6. **Deploy**: Deploy the latest Docker image to Kubernetes/Minikube on pushes to `main`.
+6. **Deploy**: On pushes to `main`, the [workflow](.github/workflows/pipeline.yaml) starts a temporary Minikube cluster on the hosted runner, applies the manifests and waits for the pods to be ready.
