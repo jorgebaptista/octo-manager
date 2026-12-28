@@ -86,7 +86,7 @@ Path parameter `:name` is the repository name.
 - **List Repository Names:**
 `GET /repos`
 
-Returns the first page of repository names visible to the authenticated user, without filtering by `GITHUB_OWNER`.
+Returns the names of all repositories visible to the authenticated user, without filtering by `GITHUB_OWNER`.
 
 - **List Pull Requests:**
 `GET /repos/:name/pulls`

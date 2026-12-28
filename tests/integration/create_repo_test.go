@@ -9,13 +9,14 @@ import (
 	"testing"
 
 	"github.com/jorgebaptista/octo-manager/internal/githubapi"
+	"github.com/jorgebaptista/octo-manager/internal/server"
 	"github.com/jorgebaptista/octo-manager/tests/mocks"
 )
 
 func Test_CreateRepo_Success(t *testing.T) {
 	mockClient := &mocks.MockGitHubClient{}
 	ghClient := githubapi.NewTestClient(mockClient, "test-owner")
-	router := SetupRouter(ghClient)
+	router := server.NewRouter(ghClient)
 
 	// Simulate POST /repos with valid JSON body
 	repoName := "new-repo"
@@ -63,7 +64,7 @@ func Test_CreateRepo_Success(t *testing.T) {
 func Test_CreateRepo_InvalidRequest(t *testing.T) {
 	mockClient := &mocks.MockGitHubClient{}
 	ghClient := githubapi.NewTestClient(mockClient, "test-owner")
-	router := SetupRouter(ghClient)
+	router := server.NewRouter(ghClient)
 
 	// Simulate POST /repos with invalid JSON body
 	reqBody := `{"invalid": "data"}`
@@ -103,7 +104,7 @@ func Test_CreateRepo_InvalidRequest(t *testing.T) {
 func Test_CreateRepo_ClientError(t *testing.T) {
 	mockClient := &mocks.MockGitHubClient{Err: errors.New("mock error")}
 	ghClient := githubapi.NewTestClient(mockClient, "test-owner")
-	router := SetupRouter(ghClient)
+	router := server.NewRouter(ghClient)
 
 	// Simulate POST /repos with valid JSON body
 	repoName := "new-repo"

@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/go-github/v67/github"
 	"github.com/jorgebaptista/octo-manager/internal/githubapi"
+	"github.com/jorgebaptista/octo-manager/internal/server"
 	"github.com/jorgebaptista/octo-manager/tests/mocks"
 )
 
@@ -19,7 +20,7 @@ func Test_DeleteRepo_Success(t *testing.T) {
 		},
 	}
 	ghClient := githubapi.NewTestClient(mockClient, "test-owner")
-	router := SetupRouter(ghClient)
+	router := server.NewRouter(ghClient)
 
 	// Simulate DELETE /repos/existing-repo
 	req, err := http.NewRequest("DELETE", "/repos/"+repoName, nil)
@@ -60,7 +61,7 @@ func Test_DeleteRepo_Success(t *testing.T) {
 func Test_DeleteRepo_NotFound(t *testing.T) {
 	mockClient := &mocks.MockGitHubClient{} // No repositories
 	ghClient := githubapi.NewTestClient(mockClient, "test-owner")
-	router := SetupRouter(ghClient)
+	router := server.NewRouter(ghClient)
 
 	// Simulate DELETE /repos/non-existent-repo
 	req, err := http.NewRequest("DELETE", "/repos/non-existent-repo", nil)

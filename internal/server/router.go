@@ -1,4 +1,5 @@
-package integration
+// Package server exposes the GitHub client as a REST API.
+package server
 
 import (
 	"strconv"
@@ -7,9 +8,11 @@ import (
 	"github.com/jorgebaptista/octo-manager/internal/githubapi"
 )
 
-func SetupRouter(ghClient *githubapi.Client) *gin.Engine {
+// NewRouter returns the API routes, served by the given GitHub client.
+func NewRouter(ghClient *githubapi.Client) *gin.Engine {
 	router := gin.Default()
 
+	// Create repo
 	router.POST("/repos", func(c *gin.Context) {
 		var req struct {
 			Name string `json:"name"`
@@ -28,6 +31,7 @@ func SetupRouter(ghClient *githubapi.Client) *gin.Engine {
 		c.JSON(201, gin.H{"message": "Repository created", "name": *repo.Name})
 	})
 
+	// Delete repo
 	router.DELETE("/repos/:name", func(c *gin.Context) {
 		name := c.Param("name")
 		if name == "" {
@@ -44,6 +48,7 @@ func SetupRouter(ghClient *githubapi.Client) *gin.Engine {
 		c.JSON(200, gin.H{"message": "Repository deleted", "repo": name})
 	})
 
+	// List all repos
 	router.GET("/repos", func(c *gin.Context) {
 		repos, err := ghClient.ListRepos(c.Request.Context())
 		if err != nil {
@@ -51,6 +56,7 @@ func SetupRouter(ghClient *githubapi.Client) *gin.Engine {
 			return
 		}
 
+		// todo extract only the names for now
 		var repoNames []string
 		for _, repo := range repos {
 			if repo.Name != nil {
@@ -61,6 +67,7 @@ func SetupRouter(ghClient *githubapi.Client) *gin.Engine {
 		c.JSON(200, gin.H{"repositories": repoNames})
 	})
 
+	// List N open pull requests for a repo
 	router.GET("/repos/:name/pulls", func(c *gin.Context) {
 		name := c.Param("name")
 		if name == "" {
@@ -68,6 +75,7 @@ func SetupRouter(ghClient *githubapi.Client) *gin.Engine {
 			return
 		}
 
+		// Default is -1 means no limit
 		nStr := c.DefaultQuery("n", "-1")
 		n, err := strconv.Atoi(nStr)
 		if err != nil || n < -1 {
