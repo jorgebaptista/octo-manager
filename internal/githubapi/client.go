@@ -4,7 +4,9 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/http"
 	"os"
+	"strings"
 
 	"github.com/google/go-github/v67/github"
 	"golang.org/x/oauth2"
@@ -22,10 +24,25 @@ type RealGitHubClient struct {
 	gh *github.Client
 }
 
+// NewRealGitHubClient returns a client that calls GitHub through gh.
+func NewRealGitHubClient(gh *github.Client) *RealGitHubClient {
+	return &RealGitHubClient{gh: gh}
+}
+
 // todo log errors?
 func (r *RealGitHubClient) CreateRepoForOwner(ctx context.Context, owner, repoName string) (*github.Repository, error) {
+	user, _, err := r.gh.Users.Get(ctx, "")
+	if err != nil {
+		return nil, err
+	}
+	// GitHub creates a personal repository only when no organisation is named
+	org := owner
+	if strings.EqualFold(user.GetLogin(), owner) {
+		org = ""
+	}
+
 	newRepo := &github.Repository{Name: github.String(repoName)}
-	repo, _, err := r.gh.Repositories.Create(ctx, owner, newRepo)
+	repo, _, err := r.gh.Repositories.Create(ctx, org, newRepo)
 	if err != nil {
 		return nil, err
 	}
@@ -33,38 +50,31 @@ func (r *RealGitHubClient) CreateRepoForOwner(ctx context.Context, owner, repoNa
 }
 
 func (r *RealGitHubClient) DeleteRepoForOwner(ctx context.Context, owner, repoName string) error {
-	repos, _, err := r.gh.Repositories.ListByAuthenticatedUser(ctx, nil)
-	if err != nil {
-		return err
-	}
-
-	// Check if the repo exists
-	repoFound := false
-	for _, repo := range repos {
-		if *repo.Name == repoName {
-			repoFound = true
-			break
-		}
-	}
-
-	if !repoFound {
+	resp, err := r.gh.Repositories.Delete(ctx, owner, repoName)
+	if resp != nil && resp.StatusCode == http.StatusNotFound {
 		return fmt.Errorf("repository not found")
 	}
-
-	_, err = r.gh.Repositories.Delete(ctx, owner, repoName)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return err
 }
 
 func (r *RealGitHubClient) ListReposForOwner(ctx context.Context, owner string) ([]*github.Repository, error) {
-	repos, _, err := r.gh.Repositories.ListByAuthenticatedUser(ctx, nil)
-	if err != nil {
-		return nil, err
+	opts := &github.RepositoryListByAuthenticatedUserOptions{
+		ListOptions: github.ListOptions{PerPage: 100},
 	}
-	return repos, nil
+
+	var allRepos []*github.Repository
+	for {
+		repos, resp, err := r.gh.Repositories.ListByAuthenticatedUser(ctx, opts)
+		if err != nil {
+			return nil, err
+		}
+
+		allRepos = append(allRepos, repos...)
+		if resp.NextPage == 0 {
+			return allRepos, nil
+		}
+		opts.Page = resp.NextPage
+	}
 }
 
 func (r *RealGitHubClient) ListPullRequestsForOwner(ctx context.Context, owner, repoName string, n int) ([]*github.PullRequest, error) {
@@ -121,7 +131,7 @@ func NewClient() (*Client, error) {
 	tc := oauth2.NewClient(context.Background(), ts)
 
 	ghClient := github.NewClient(tc)
-	real := &RealGitHubClient{gh: ghClient}
+	real := NewRealGitHubClient(ghClient)
 
 	return &Client{
 		gh:    real,

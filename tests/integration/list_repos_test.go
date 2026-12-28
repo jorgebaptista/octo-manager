@@ -9,6 +9,7 @@ import (
 
 	"github.com/google/go-github/v67/github"
 	"github.com/jorgebaptista/octo-manager/internal/githubapi"
+	"github.com/jorgebaptista/octo-manager/internal/server"
 	"github.com/jorgebaptista/octo-manager/tests/mocks"
 )
 
@@ -20,7 +21,7 @@ func Test_ListRepos_Success(t *testing.T) {
 		},
 	}
 	ghClient := githubapi.NewTestClient(mockClient, "test-owner")
-	router := SetupRouter(ghClient)
+	router := server.NewRouter(ghClient)
 
 	req, err := http.NewRequest("GET", "/repos", nil)
 	if err != nil {
@@ -61,7 +62,7 @@ func Test_ListRepos_Success(t *testing.T) {
 func Test_ListRepos_ClientError(t *testing.T) {
 	mockClient := &mocks.MockGitHubClient{Err: errors.New("mock error")}
 	ghClient := githubapi.NewTestClient(mockClient, "test-owner")
-	router := SetupRouter(ghClient)
+	router := server.NewRouter(ghClient)
 
 	req, err := http.NewRequest("GET", "/repos", nil)
 	if err != nil {

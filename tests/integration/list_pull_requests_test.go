@@ -9,6 +9,7 @@ import (
 
 	"github.com/google/go-github/v67/github"
 	"github.com/jorgebaptista/octo-manager/internal/githubapi"
+	"github.com/jorgebaptista/octo-manager/internal/server"
 	"github.com/jorgebaptista/octo-manager/tests/mocks"
 )
 
@@ -20,7 +21,7 @@ func TestListPullRequests(t *testing.T) {
 		},
 	}
 	ghClient := githubapi.NewTestClient(mockClient, "test-owner")
-	router := SetupRouter(ghClient)
+	router := server.NewRouter(ghClient)
 
 	req, _ := http.NewRequest("GET", "/repos/test-repo/pulls?n=1", nil)
 
@@ -41,7 +42,7 @@ func Test_ListPullRequests_Success_NoLimit(t *testing.T) {
 	}
 	mockClient := &mocks.MockGitHubClient{PullRequests: mockPulls}
 	ghClient := githubapi.NewTestClient(mockClient, "test-owner")
-	router := SetupRouter(ghClient)
+	router := server.NewRouter(ghClient)
 
 	req, err := http.NewRequest("GET", "/repos/test_repo/pulls", nil)
 	if err != nil {
@@ -99,7 +100,7 @@ func Test_ListPullRequests_Success_WithLimit(t *testing.T) {
 	}
 	mockClient := &mocks.MockGitHubClient{PullRequests: mockPulls}
 	ghClient := githubapi.NewTestClient(mockClient, "test-owner")
-	router := SetupRouter(ghClient)
+	router := server.NewRouter(ghClient)
 
 	req, err := http.NewRequest("GET", "/repos/test_repo/pulls?n=2", nil)
 	if err != nil {
@@ -161,7 +162,7 @@ func Test_ListPullRequests_Success_FewerThanLimit(t *testing.T) {
 	}
 	mockClient := &mocks.MockGitHubClient{PullRequests: mockPulls}
 	ghClient := githubapi.NewTestClient(mockClient, "test-owner")
-	router := SetupRouter(ghClient)
+	router := server.NewRouter(ghClient)
 
 	req, err := http.NewRequest("GET", "/repos/test_repo/pulls?n=5", nil)
 	if err != nil {
@@ -216,7 +217,7 @@ func Test_ListPullRequests_Success_FewerThanLimit(t *testing.T) {
 func Test_ListPullRequests_InvalidN(t *testing.T) {
 	mockClient := &mocks.MockGitHubClient{}
 	ghClient := githubapi.NewTestClient(mockClient, "test-owner")
-	router := SetupRouter(ghClient)
+	router := server.NewRouter(ghClient)
 
 	req, err := http.NewRequest("GET", "/repos/test_repo/pulls?n=invalid", nil)
 	if err != nil {
@@ -244,7 +245,7 @@ func Test_ListPullRequests_InvalidN(t *testing.T) {
 func Test_ListPullRequests_ClientError(t *testing.T) {
 	mockClient := &mocks.MockGitHubClient{Err: errors.New("mock error")}
 	ghClient := githubapi.NewTestClient(mockClient, "test-owner")
-	router := SetupRouter(ghClient)
+	router := server.NewRouter(ghClient)
 
 	req, err := http.NewRequest("GET", "/repos/test_repo/pulls?n=2", nil)
 	if err != nil {
